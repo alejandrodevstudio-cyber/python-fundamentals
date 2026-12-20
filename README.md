@@ -3,11 +3,13 @@
 ![Python Fundamentals — ALEDEV](python-header.svg)
 
 [![CI](https://github.com/alejandrodevstudio-cyber/python-fundamentals/actions/workflows/ci.yml/badge.svg)](https://github.com/alejandrodevstudio-cyber/python-fundamentals/actions)
-![Python](https://img.shields.io/badge/Python-3.12-3776AB?style=flat-square&logo=python&logoColor=white)
-![Tests](https://img.shields.io/badge/Tests-317-55E6E2?style=flat-square)
+![Python](https://img.shields.io/badge/Python-3.11%20%7C%203.12%20%7C%203.13-3776AB?style=flat-square&logo=python&logoColor=white)
+![Tests](https://img.shields.io/badge/Tests-334-55E6E2?style=flat-square)
 ![Dependencies](https://img.shields.io/badge/Dependencies-Standard_Library-FFD43B?style=flat-square)
 
 </div>
+
+**Release: v1.1.0**
 
 ## 01 / Overview
 
@@ -15,7 +17,7 @@ An educational software engineering portfolio covering Python fundamentals, data
 
 ## 02 / Quick start
 
-Requires Python 3.11 or 3.12 (local validation on 3.12). No third-party dependencies.
+Targets Python 3.11, 3.12 and 3.13 (local validation on Windows 3.12 and reconstructed sources on 3.13). No third-party dependencies.
 
 ```bash
 git clone https://github.com/alejandrodevstudio-cyber/python-fundamentals.git
@@ -79,9 +81,9 @@ docs/         Architecture, testing and development notes
 
 ## 06 / Validation
 
-- 317 automated tests passed locally on Python 3.12.10.
-- Five command-line smoke checks passed on Windows.
-- GitHub Actions is configured for Python 3.11 and 3.12; see the live CI status above.
+- 334 automated tests passed locally, including 12 new regression tests and five subprocess CLI tests.
+- All Python source, exercise, solution, project and test files compile successfully.
+- GitHub Actions is configured for Python 3.11, 3.12 and 3.13; see the live CI status above.
 - Tests cover normal inputs, selected boundaries, exceptions and file persistence. No complete coverage or production-readiness claim is made.
 
 ## 07 / Engineering documentation

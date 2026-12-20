@@ -1,31 +1,63 @@
 """Persist a small personal task list in a local JSON file."""
 import argparse
 import json
+import os
 from pathlib import Path
+from tempfile import NamedTemporaryFile
 
 class TaskStore:
     def __init__(self, path):
         self.path = Path(path)
         self.tasks = json.loads(self.path.read_text(encoding='utf-8')) if self.path.exists() else []
-        if not isinstance(self.tasks, list) or any(not isinstance(t, dict) or type(t.get('id')) is not int or not isinstance(t.get('title'), str) or type(t.get('done')) is not bool for t in self.tasks):
+        if not isinstance(self.tasks, list) or any(
+            not isinstance(t, dict) or type(t.get('id')) is not int
+            or t['id'] <= 0 or not isinstance(t.get('title'), str)
+            or not t['title'].strip() or type(t.get('done')) is not bool
+            for t in self.tasks
+        ):
             raise ValueError('Invalid task file')
+        if len({t['id'] for t in self.tasks}) != len(self.tasks):
+            raise ValueError('Duplicate task IDs')
 
     def save(self):
-        self.path.write_text(json.dumps(self.tasks, indent=2), encoding='utf-8')
+        # Write beside the destination so replacement stays on the same filesystem.
+        temporary = None
+        try:
+            with NamedTemporaryFile(mode='w', encoding='utf-8', dir=self.path.parent,
+                                    prefix='.tasks-', suffix='.tmp', delete=False) as handle:
+                temporary = Path(handle.name)
+                json.dump(self.tasks, handle, indent=2)
+                handle.flush()
+                os.fsync(handle.fileno())
+            os.replace(temporary, self.path)
+        finally:
+            if temporary is not None:
+                temporary.unlink(missing_ok=True)
 
     def add(self, title):
-        if not title.strip():
+        if not isinstance(title, str) or not title.strip():
             raise ValueError('Empty title')
         task_id = max((t['id'] for t in self.tasks), default=0) + 1
         self.tasks.append({'id': task_id, 'title': title, 'done': False})
-        self.save()
+        try:
+            self.save()
+        except OSError:
+            self.tasks.pop()
+            raise
         return task_id
 
     def complete(self, task_id):
+        if type(task_id) is not int or task_id <= 0:
+            raise ValueError('Invalid task ID')
         for task in self.tasks:
             if task['id'] == task_id:
+                previous = task['done']
                 task['done'] = True
-                self.save()
+                try:
+                    self.save()
+                except OSError:
+                    task['done'] = previous
+                    raise
                 return
         raise KeyError(task_id)
 

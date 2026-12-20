@@ -1,11 +1,14 @@
 """Track income and expenses using exact decimal arithmetic."""
 import argparse
-from decimal import Decimal
+from decimal import Decimal, InvalidOperation
 
 def balance(entries):
     total = Decimal('0')
     for kind, amount in entries:
-        value = Decimal(str(amount))
+        try:
+            value = Decimal(str(amount))
+        except InvalidOperation as exc:
+            raise ValueError("Invalid transaction amount") from exc
         if not value.is_finite() or value < 0 or kind not in ('income', 'expense'):
             raise ValueError('Invalid transaction')
         total += value if kind == 'income' else -value

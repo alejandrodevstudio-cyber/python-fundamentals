@@ -6,12 +6,13 @@ class Inventory:
         self.stock = {}
 
     def add(self, name, quantity):
-        if not name.strip() or type(quantity) is not int or quantity <= 0:
+        if not isinstance(name, str) or not name.strip() or type(quantity) is not int or quantity <= 0:
             raise ValueError('Invalid stock entry')
         self.stock[name] = self.stock.get(name, 0) + quantity
 
     def remove(self, name, quantity):
-        if type(quantity) is not int or quantity <= 0 or quantity > self.stock.get(name, 0):
+        if (not isinstance(name, str) or not name.strip() or
+                type(quantity) is not int or quantity <= 0 or quantity > self.stock.get(name, 0)):
             raise ValueError('Insufficient stock or invalid quantity')
         self.stock[name] -= quantity
 
